@@ -1,5 +1,5 @@
---- /project/zuoyijing/data/6candidates/fourphonon_eig_ao_build/Src/config.f90.before-codex	2026-11-26 21:37:30.000000000 +0800
-+++ /project/zuoyijing/data/6candidates/fourphonon_eig_ao_build/Src/config.f90	2026-11-26 21:37:30.000000000 +0800
+--- a/Src/config.f90
++++ b/Src/config.f90
 @@ -196,12 +196,12 @@
      four_phonon=.false.
      four_phonon_iteration=.false.
@@ -38,8 +38,8 @@
        if(myid.eq.0)write(error_unit,*) "Error: four_phonon_iteration=.true. but num_sample_process_4ph.gt.0. "
        call MPI_BARRIER(MPI_COMM_WORLD,ierr)
        call MPI_FINALIZE(ierr)
---- /project/zuoyijing/data/6candidates/fourphonon_eig_ao_build/Src/ShengBTE.f90.before-codex	2026-11-26 21:37:30.000000000 +0800
-+++ /project/zuoyijing/data/6candidates/fourphonon_eig_ao_build/Src/ShengBTE.f90	2026-11-26 21:40:27.000000000 +0800
+--- a/Src/ShengBTE.f90
++++ b/Src/ShengBTE.f90
 @@ -97,6 +97,8 @@
    integer(kind=4),allocatable :: Indof2ndPhonon_plus(:),Indof3rdPhonon_plus(:)
    integer(kind=4),allocatable :: Indof2ndPhonon_minus(:),Indof3rdPhonon_minus(:)

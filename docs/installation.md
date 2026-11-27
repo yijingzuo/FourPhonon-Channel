@@ -2,45 +2,45 @@
 
 ## Scope
 
-FourPhonon-Channel has two components:
+`FourPhonon-Channel` has two components:
 
-1. a Fortran patch that instruments an existing FourPhonon calculation; and
-2. Python tools that validate and analyze the generated output.
+1. **Fortran instrumentation** for an existing `FourPhonon`/`ShengBTE` source build (`fortran/` for v0.2.0 eigenvector projection; `patches/fourphonon_channel.patch` for v0.1.0 against FourPhonon `v1.1`).
+2. **Python post-processing tools** that validate, summarize, compare, and plot the generated channel outputs.
 
-It is not a standalone replacement for FourPhonon or ShengBTE and does not
-generate force constants.
+It is not a standalone replacement for `FourPhonon`/`ShengBTE` and does not generate force constants.
 
-## System requirements
+---
 
-Generating channel-resolved rates requires a working official FourPhonon v1.1
-build environment. Follow the upstream documentation for the exact versions and
-machine-specific flags. In general, users need a supported Fortran compiler,
-MPI with a Fortran wrapper, BLAS/LAPACK, spglib, and GNU Make. Configure
-`Src/arch.make` locally; this repository intentionally distributes no compiler,
-MPI, cluster, or absolute-path configuration.
+## System Requirements
 
-Some modern gfortran configurations reject legacy logical-comparison syntax in
-the unmodified FourPhonon v1.1 `config.f90`. That upstream compatibility issue
-occurs before the channel additions are compiled. Use an upstream-supported
-compiler configuration or a FourPhonon v1.1 environment already known to build.
+- A working upstream **FourPhonon** build environment: Fortran compiler, MPI with Fortran wrapper, BLAS/LAPACK, `spglib`, and GNU Make. Configure `Src/arch.make` locally; this repository distributes no compiler, MPI, cluster, or machine-specific path configuration.
+- Note: Upstream FourPhonon `v1.1` uses legacy `.eq. .false.` logical comparisons in `config.f90` and `ShengBTE.f90` that newer `gfortran` versions reject; `fortran/config.f90` and `fortran/ShengBTE.f90` in v0.2.0 update these to standard Fortran `.eqv.`.
+- For Python post-processing: **Python >= 3.9** and **NumPy** (`matplotlib` optional for plotting; `pytest` optional for tests).
 
-For post-processing, use Python 3.9 or newer with NumPy. Matplotlib is required
-for plots, while pytest is optional unless running the pytest suite.
+---
 
-## Physical inputs
+## Physical Inputs
 
-Start from an input directory that already runs successfully with official
-FourPhonon v1.1. It normally contains `CONTROL`, harmonic force constants,
-third-order force constants, fourth-order force constants, crystal information,
-and any auxiliary data requested by the upstream configuration. Polar
-calculations using non-analytic corrections also require the corresponding Born
-effective charges and dielectric data.
+Start from an input directory that already runs cleanly with upstream `FourPhonon` (`CONTROL`, 2nd/3rd/4th force constants, and Born effective charges / dielectric tensor for polar materials). File formats, units, and convergence settings follow upstream `FourPhonon`/`ShengBTE`.
 
-FourPhonon-Channel does not perform DFT, IFC fitting, SCPH, or force-constant
-generation. Input filenames, formats, units, and convergence requirements are
-those of official FourPhonon/ShengBTE.
+---
 
-## Patch FourPhonon
+## Build the Fortran Executable
+
+### Option A: v0.2.0 (D-type eigenvector A/O projection, arbitrary $N_{\mathrm{atoms}}$, recommended)
+
+Clone upstream [FourPhonon](https://github.com/FourPhonon/FourPhonon) (2023+ / coherent-enabled branch), copy the three GPL-3.0 modified source files from `fortran/` into `Src/`, and compile:
+
+```bash
+git clone https://github.com/FourPhonon/FourPhonon.git
+cd FourPhonon
+cp /path/to/FourPhonon-Channel/fortran/{config.f90,processes.f90,ShengBTE.f90} Src/
+cd Src
+# Configure Src/arch.make for your compiler, MPI, BLAS/LAPACK, and spglib.
+make
+```
+
+### Option B: v0.1.0 (patch against FourPhonon `v1.1`, frequency-order only, 2-atom cells)
 
 ```bash
 git clone https://github.com/FourPhonon/FourPhonon.git
@@ -49,33 +49,33 @@ git checkout v1.1
 git apply --check /path/to/FourPhonon-Channel/patches/fourphonon_channel.patch
 git apply /path/to/FourPhonon-Channel/patches/fourphonon_channel.patch
 cd Src
-# Configure arch.make exactly as required by your FourPhonon installation.
 make
 ```
 
-## Install post-processing tools
+---
+
+## Install Python Post-Processing Tools
 
 ```bash
 cd /path/to/FourPhonon-Channel
 python -m pip install .
-# For plotting and tests:
+# With plotting and test dependencies:
 python -m pip install '.[plot,test]'
 ```
 
-No executable or MPI/compiler configuration is distributed here.
+---
 
-## End-to-end use
+## End-to-End Verification
 
-After compiling, copy or link the patched executable into a new calculation
-directory without overwriting prior results. Run FourPhonon in the normal
-upstream manner. In addition to the official rate and topology outputs, the
-patched executable writes `BTE.Scatt3_*` and `BTE.Scatt4_*` channel files into
-the temperature output directory. Validate those files before analysis:
+After running the compiled executable in a calculation directory, validate the outputs in `T<temp>K`:
 
 ```bash
+# Three-way branch-order closure validation
 fourphonon-channel validate /path/to/calculation/T300K
+
+# v0.2.0 three-scheme (branch vs top3 vs eig_soft) closure and audit check
+python -m fourphonon_channel.eigenvector_validation /path/to/calculation/T300K
+
+# Plot channels
 fourphonon-channel plot /path/to/calculation/T300K --output channels.png
 ```
-
-Version 0.1.0 is validated only for two-atom primitive cells with branches 1–3
-acoustic and 4–6 optical.
