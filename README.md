@@ -20,7 +20,7 @@ This classification complements rather than replaces the upstream topology decom
 
 **A/O composition** identifies which phonon sectors participate. **Topology** identifies how the scattering process occurs.
 
-## Supported scope in v0.1.0
+## Supported scope in v0.2.0
 
 Version 0.1.0 preserves the validated reference implementation:
 
@@ -204,3 +204,21 @@ The [MgTe example](examples/MgTe/README.md) contains compact reference data and 
 FourPhonon v1.1 is licensed under GNU GPL v3. This patch-based distribution is provided under `GPL-3.0-only`; modified material is marked and the upstream copyright/license requirements remain applicable. Users must obtain FourPhonon from its official repository.
 
 When publishing results, cite the upstream FourPhonon and ShengBTE papers listed in [CITATION.cff](CITATION.cff), plus this software record. The repository URL remains a placeholder until a public repository is created.
+
+
+---
+
+## What's New in v0.2.0: Branch-Crossing-Free D-Type Eigenvector Projection
+
+In soft or complex lattices where low-lying optical branches intersect acoustic dispersions, standard frequency-order labeling ($s \le 3$ as acoustic) can misassign a large fraction of Brillouin-zone wave vectors (e.g., **66.9%–74.3%** in antifluorite Rb$_2$Se and Rb$_2$Te).
+
+`FourPhonon-Channel v0.2.0` embeds a **mass-weighted rigid-translation eigenvector projection** directly inside the `FourPhonon`/`ShengBTE` 3ph and 4ph scattering loops (`fortran/processes.f90`, `fortran/ShengBTE.f90`):
+
+1. **C-type to D-type Wigner–Seitz Gauge Transform:** Each ShengBTE eigenvector $\mathbf{e}_{\mathbf{q}s}^{(C)}$ is transformed into the D-type plane-wave gauge using the Wigner–Seitz first-Brillouin-zone wave vector $\mathbf{q}_{\mathrm{WS}}$:
+   $$e_{\mathbf{q}s,a\alpha}^{(D)} = e^{-i\mathbf{q}_{\mathrm{WS}}\cdot\mathbf{r}_a} e_{\mathbf{q}s,a\alpha}^{(C)}.$$
+2. **Continuous Acoustic Character Weight:** Projecting onto the three orthonormal mass-weighted rigid-translation vectors $\mathbf{t}_b$ gives $w_{\mathrm{A}}(\mathbf{q},s) = \sum_{b=x,y,z} |\mathbf{t}_b^\dagger \mathbf{e}_{\mathbf{q}s}^{(D)}|^2 \in [0,1]$ and $w_{\mathrm{O}} = 1 - w_{\mathrm{A}}$, satisfying $\sum_s w_{\mathrm{A}}(\mathbf{q},s) = 3$ to machine precision ($< 10^{-13}$).
+3. **Simultaneous Three-Scheme Event Partitioning:** Every accepted 3ph and 4ph event is partitioned simultaneously via:
+   - **Continuous soft-weight multinomial projection** (`BTE.Scatt3_eig_*`, `BTE.Scatt4_eig_*`),
+   - **Hard top-3 eigenvector identification** (`BTE.Scatt3_top3_*`, `BTE.Scatt4_top3_*`), and
+   - **Frequency-order reference** (`BTE.Scatt3_*`, `BTE.Scatt4_*`),
+   guaranteeing exact mode-by-mode closure against `BTE.w_3ph` and `BTE.w_4ph`.

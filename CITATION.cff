@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use FourPhonon-Channel, cite this software and the upstream FourPhonon and ShengBTE works listed below."
 title: "FourPhonon-Channel"
-version: 0.1.0
-date-released: 2026-10-06
+version: 0.2.0
+date-released: 2026-11-28
 type: software
 license: GPL-3.0-only
 authors:
@@ -15,7 +15,7 @@ repository-code: "https://github.com/yijingzuo/FourPhonon-Channel"
 preferred-citation:
   type: software
   title: "FourPhonon-Channel"
-  version: 0.1.0
+  version: 0.2.0
   authors:
     - family-names: "Zuo"
       given-names: "Yijing"
