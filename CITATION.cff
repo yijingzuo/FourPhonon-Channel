@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use FourPhonon-Channel, cite this software and the upstream FourPhonon and ShengBTE works listed below."
+message: "If you use FourPhonon-Channel, cite this software and the upstream FourPhonon, ShengBTE, and dynamical-matrix convention references listed below."
 title: "FourPhonon-Channel"
 version: 0.2.0
 date-released: 2026-11-28
@@ -55,3 +55,17 @@ references:
     volume: 185
     year: 2014
     doi: 10.1016/j.cpc.2014.02.015
+  - type: article
+    title: "Symmetry Properties of the Normal Vibrations of a Crystal"
+    authors:
+      - family-names: Maradudin
+        given-names: A. A.
+      - family-names: Vosko
+        given-names: S. H.
+    journal: Reviews of Modern Physics
+    volume: 40
+    issue: 1
+    start: 1
+    end: 37
+    year: 1968
+    doi: 10.1103/RevModPhys.40.1
